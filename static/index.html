@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .form-section h3 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .search-result-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(72, 187, 120, 0.1);
+            color: #2f855a;
+            border: 1px solid rgba(72, 187, 120, 0.2);
+        }
+
+        .alert-error {
+            background: rgba(245, 101, 101, 0.1);
+            color: #c53030;
+            border: 1px solid rgba(245, 101, 101, 0.2);
+        }
+
+        .alert-warning {
+            background: rgba(237, 137, 54, 0.1);
+            color: #c05621;
+            border: 1px solid rgba(237, 137, 54, 0.2);
+        }
+
+        .total-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 POS System</h1>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('pos')">💰 Point of Sale</button>
+            <button class="nav-tab" onclick="showTab('products')">📦 Products</button>
+            <button class="nav-tab" onclick="showTab('inventory')">📊 Inventory</button>
+            <button class="nav-tab" onclick="showTab('sales')">💳 Sales</button>
+            <button class="nav-tab" onclick="showTab('transfers')">🔄 Transfers</button>
+            <button class="nav-tab" onclick="showTab('reports')">📈 Reports</button>
+        </div>
+
+        <!-- Point of Sale Tab -->
+        <div id="pos" class="tab-content active">
+            <div class="form-section">
+                <h3>🛒 New Sale</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Branch</label>
+                        <select id="saleBranch">
+                            <option value="">Loading branches...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="paymentMethod">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="mobile_money">Mobile Money</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" id="productSearch" class="search-input" placeholder="🔍 Search products by name or scan barcode...">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🛍️ Cart Items</h3>
+                <div id="cartItems"></div>
+                <div class="total-display" id="cartTotal">Total: KES 0.00</div>
+                <button class="btn btn-success" onclick="completeSale()">💳 Complete Sale</button>
+                <button class="btn btn-secondary" onclick="clearCart()">🗑️ Clear Cart</button>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products" class="tab-content">
+            <div class="form-section">
+                <h3>➕ Add New Product</h3>
+                <form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Barcode *</label>
+                            <input type="text" id="productBarcode" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price (KES) *</label>
+                            <input type="number" id="productPrice" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" id="productCategory">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">✅ Add Product</button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h3>📦 Products List</h3>
+                <div class="loading" id="productsLoading">
+                    <div class="spinner"></div>
+                    <p>Loading products...</p>
+                </div>
+                <table class="data-table" id="productsTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Barcode</th>
+                            <th>Price</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <div class="form-section">
+                <h3>📥 Add Inventory</h3>
+                <form id="inventoryForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product *</label>
+                            <select id="inventoryProduct" required>
+                                <option value="">Select Product</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Branch *</label>
+                            <select id="inventoryBranch" required>
+                                <option value="">Select Branch</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="inventoryQuantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Minimum Stock</label>
+                            <input type="number" id="inventoryMinStock" min="0" value="10">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Batch Number</label>
+                            <input type="text" id="inventoryBatch">
+                        </div>
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="date" id="inventoryExpiry">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">📦 Add to Inventory</button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h3>📊 Current Inventory</h3>
+                <div class="loading" id="inventoryLoading">
+                    <div class="spinner"></div>
+                    <p>Loading inventory...</p>
+                </div>
+                <table class="data-table" id="inventoryTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Branch</th>
+                            <th>Quantity</th>
+                            <th>Min Stock</th>
+                            <th>Batch</th>
+                            <th>Expiry</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="form-section">
+                <h3>⚠️ Low Stock Alerts</h3>
+                <div id="lowStockAlerts"></div>
+            </div>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="sales" class="tab-content">
+            <div class="form-section">
+                <h3>💳 Recent Sales</h3>
+                <div class="loading" id="salesLoading">
+                    <div class="spinner"></div>
+                    <p>Loading sales...</p>
+                </div>
+                <table class="data-table" id="salesTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Receipt #</th>
+                            <th>Branch</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Items</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Transfers Tab -->
+        <div id="transfers" class="tab-content">
+            <div class="form-section">
+                <h3>🔄 Create Stock Transfer</h3>
+                <form id="transferForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product *</label>
+                            <select id="transferProduct" required>
+                                <option value="">Select Product</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="transferQuantity" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>From Branch *</label>
+                            <select id="transferFromBranch" required>
+                                <option value="">Select Branch</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>To Branch *</label>
+                            <select id="transferToBranch" required>
+                                <option value="">Select Branch</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Transfer Reason</label>
+                        <textarea id="transferReason" rows="3" placeholder="Reason for stock transfer..."></textarea>
+                    </div>
+                    <button type="submit" class="btn">🚚 Create Transfer</button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h3>📋 Transfer History</h3>
+                <div class="loading" id="transfersLoading">
+                    <div class="spinner"></div>
+                    <p>Loading transfers...</p>
+                </div>
+                <table class="data-table" id="transfersTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Quantity</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSales">0</div>
+                    <div class="stat-label">Total Sales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRevenue">KES 0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lowStockCount">0</div>
+                    <div class="stat-label">Low Stock Items</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>📈 Quick Stats</h3>
+                <div id="reportContent">
+                    <p>Loading reports...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = 'http://localhost:8080/api/v1';
+        
+        // Global state
+        let products = [];
+        let branches = [];
+        let inventory = [];
+        let cart = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBranches();
+            loadProducts();
+            setupEventListeners();
+            loadInitialData();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Product form
+            document.getElementById('productForm').addEventListener('submit', handleProductSubmit);
+            
+            // Inventory form
+            document.getElementById('inventoryForm').addEventListener('submit', handleInventorySubmit);
+            
+            // Transfer form
+            document.getElementById('transferForm').addEventListener('submit', handleTransferSubmit);
+            
+            // Product search
+            document.getElementById('productSearch').addEventListener('input', handleProductSearch);
+            
+            // Click outside to close search results
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.search-container')) {
+                    document.getElementById('searchResults').style.display = 'none';
+                }
+            });
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all nav tabs
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data based on tab
+            switch(tabName) {
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'inventory':
+                    loadInventory();
+                    loadLowStockAlerts();
+                    break;
+                case 'sales':
+                    loadSales();
+                    break;
+                case 'transfers':
+                    loadTransfers();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+            }
+        }
+
+        // API functions
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || `HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showAlert('Error: ' + error.message, 'error');
+                throw error;
+            }
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            try {
+                await loadBranches();
+                await loadProducts();
+                populateSelects();
+            } catch (error) {
+                console.error('Failed to load initial data:', error);
+            }
+        }
+
+        // Load branches
+        async function loadBranches() {
+            try {
+                branches = await apiCall('/branches');
+                populateBranchSelects();
+            } catch (error) {
+                console.error('Failed to load branches:', error);
+            }
+        }
+
+        // Load products
+        async function loadProducts() {
+            try {
+                showLoading('productsLoading');
+                products = await apiCall('/products');
+                populateProductsTable();
+                populateProductSelects();
+                hideLoading('productsLoading', 'productsTable');
+            } catch (error) {
+                console.error('Failed to load products:', error);
+                hideLoading('productsLoading');
+            }
+        }
+
+        // Load inventory
+        async function loadInventory() {
+            try {
+                showLoading('inventoryLoading');
+                inventory = await apiCall('/inventory');
+                populateInventoryTable();
+                hideLoading('inventoryLoading', 'inventoryTable');
+            } catch (error) {
+                console.error('Failed to load inventory:', error);
+                hideLoading('inventoryLoading');
+            }
+        }
+
+        // Load sales
+        async function loadSales() {
+            try {
+                showLoading('salesLoading');
+                const sales = await apiCall('/sales');
+                populateSalesTable(sales);
+                hideLoading('salesLoading', 'salesTable');
+            } catch (error) {
+                console.error('Failed to load sales:', error);
+                hideLoading('salesLoading');
+            }
+        }
+
+        // Load transfers
+        async function loadTransfers() {
+            try {
+                showLoading('transfersLoading');
+                const transfers = await apiCall('/transfers');
+                populateTransfersTable(transfers);
+                hideLoading('transfersLoading', 'transfersTable');
+            } catch (error) {
+                console.error('Failed to load transfers:', error);
+                hideLoading('transfersLoading');
+            }
+        }
+
+        // Load low stock alerts
+        async function loadLowStockAlerts() {
+            try {
+                const alerts = await apiCall('/inventory/low-stock');
+                displayLowStockAlerts(alerts);
+            } catch (error) {
+                console.error('Failed to load low stock alerts:', error);
+            }
+        }
+
+        // Load reports
+        async function loadReports() {
+            try {
+                const [productsData, salesData, alertsData] = await Promise.all([
+                    apiCall('/products'),
+                    apiCall('/sales'),
+                    apiCall('/inventory/low-stock')
+                ]);
+
+                document.getElementById('totalProducts').textContent = productsData.length;
+                document.getElementById('totalSales').textContent = salesData.length;
+                
+                const totalRevenue = salesData.reduce((sum, sale) => sum + sale.total_amount, 0);
+                document.getElementById('totalRevenue').textContent = `KES ${totalRevenue.toFixed(2)}`;
+                document.getElementById('lowStockCount').textContent = alertsData.length;
+                
+                const reportContent = document.getElementById('reportContent');
+                reportContent.innerHTML = `
+                    <p><strong>System Overview:</strong></p>
+                    <ul>
+                        <li>Total Products in System: ${productsData.length}</li>
+                        <li>Total Sales Completed: ${salesData.length}</li>
+                        <li>Total Revenue Generated: KES ${totalRevenue.toFixed(2)}</li>
+                        <li>Items Requiring Attention: ${alertsData.length}</li>
+                    </ul>
+                `;
+            } catch (error) {
+                console.error('Failed to load reports:', error);
+            }
+        }
+
+        // Populate functions
+        function populateBranchSelects() {
+            const selects = ['saleBranch', 'inventoryBranch', 'transferFromBranch', 'transferToBranch'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select Branch</option>';
+                branches.forEach(branch => {
+                    select.innerHTML += `<option value="${branch.id}">${branch.name}</option>`;
+                });
+            });
+        }
+
+        function populateProductSelects() {
+            const selects = ['inventoryProduct', 'transferProduct'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select Product</option>';
+                products.forEach(product => {
+                    select.innerHTML += `<option value="${product.id}">${product.name} (${product.barcode})</option>`;
+                });
+            });
+        }
+
+        function populateSelects() {
+            populateBranchSelects();
+            populateProductSelects();
+        }
+
+        function populateProductsTable() {
+            const tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.barcode}</td>
+                    <td>KES ${product.price.toFixed(2)}</td>
+                    <td>${product.category || '-'}</td>
+                    <td>${product.description || '-'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateInventoryTable() {
+            const tbody = document.querySelector('#inventoryTable tbody');
+            tbody.innerHTML = '';
+            
+            inventory.forEach(item => {
+                const row = document.createElement('tr');
+                const statusClass = item.quantity <= item.min_stock ? 'alert-warning' : '';
+                const statusText = item.quantity <= item.min_stock ? '⚠️ Low Stock' : '✅ In Stock';
+                
+                row.innerHTML = `
+                    <td>${item.product ? item.product.name : 'Unknown'}</td>
+                    <td>${item.branch ? item.branch.name : 'Unknown'}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.min_stock}</td>
+                    <td>${item.batch_number || '-'}</td>
+                    <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
+                    <td><span class="${statusClass}">${statusText}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateSalesTable(sales) {
+            const tbody = document.querySelector('#salesTable tbody');
+            tbody.innerHTML = '';
+            
+            sales.forEach(sale => {
+                const row = document.createElement('tr');
+                const itemCount = sale.sale_items ? sale.sale_items.length : 0;
+                
+                row.innerHTML = `
+                    <td>${sale.receipt_number}</td>
+                    <td>${sale.branch ? sale.branch.name : 'Unknown'}</td>
+                    <td>KES ${sale.total_amount.toFixed(2)}</td>
+                    <td>${sale.payment_method}</td>
+                    <td>${itemCount} items</td>
+                    <td>${new Date(sale.created_at).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewReceipt(${sale.id})">🧾 Receipt</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateTransfersTable(transfers) {
+            const tbody = document.querySelector('#transfersTable tbody');
+            tbody.innerHTML = '';
+            
+            transfers.forEach(transfer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${transfer.product ? transfer.product.name : 'Unknown'}</td>
+                    <td>${transfer.from_branch ? transfer.from_branch.name : 'Unknown'}</td>
+                    <td>${transfer.to_branch ? transfer.to_branch.name : 'Unknown'}</td>
+                    <td>${transfer.quantity}</td>
+                    <td>${transfer.transfer_reason || '-'}</td>
+                    <td>${transfer.status}</td>
+                    <td>${new Date(transfer.created_at).toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function displayLowStockAlerts(alerts) {
+            const alertsContainer = document.getElementById('lowStockAlerts');
+            
+            if (alerts.length === 0) {
+                alertsContainer.innerHTML = '<div class="alert alert-success">✅ No low stock alerts! All items are adequately stocked.</div>';
+                return;
+            }
+            
+            alertsContainer.innerHTML = alerts.map(alert => `
+                <div class="alert alert-warning">
+                    ⚠️ <strong>${alert.product_name}</strong> at <strong>${alert.branch_name}</strong> 
+                    is low on stock: ${alert.current_stock}/${alert.min_stock}
+                </div>
+            `).join('');
+        }
+
+        // Form handlers
+        async function handleProductSubmit(e) {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                barcode: document.getElementById('productBarcode').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                category: document.getElementById('productCategory').value,
+                description: document.getElementById('productDescription').value
+            };
+            
+            try {
+                await apiCall('/products', 'POST', productData);
+                showAlert('✅ Product added successfully!', 'success');
+                document.getElementById('productForm').reset();
+                await loadProducts();
+            } catch (error) {
+                console.error('Failed to add product:', error);
+            }
+        }
+
+        async function handleInventorySubmit(e) {
+            e.preventDefault();
+            
+            const expiryDate = document.getElementById('inventoryExpiry').value;
+            const inventoryData = {
+                product_id: parseInt(document.getElementById('inventoryProduct').value),
+                branch_id: parseInt(document.getElementById('inventoryBranch').value),
+                quantity: parseInt(document.getElementById('inventoryQuantity').value),
+                min_stock: parseInt(document.getElementById('inventoryMinStock').value),
+                batch_number: document.getElementById('inventoryBatch').value,
+                expiry_date: expiryDate ? new Date(expiryDate).toISOString() : null
+            };
+            
+            try {
+                await apiCall('/inventory', 'POST', inventoryData);
+                showAlert('✅ Inventory added successfully!', 'success');
+                document.getElementById('inventoryForm').reset();
+                await loadInventory();
+                await loadLowStockAlerts();
+            } catch (error) {
+                console.error('Failed to add inventory:', error);
+            }
+        }
+
+        async function handleTransferSubmit(e) {
+            e.preventDefault();
+            
+            const transferData = {
+                product_id: parseInt(document.getElementById('transferProduct').value),
+                from_branch_id: parseInt(document.getElementById('transferFromBranch').value),
+                to_branch_id: parseInt(document.getElementById('transferToBranch').value),
+                quantity: parseInt(document.getElementById('transferQuantity').value),
+                transfer_reason: document.getElementById('transferReason').value
+            };
+            
+            try {
+                await apiCall('/transfers', 'POST', transferData);
+                showAlert('✅ Stock transfer completed successfully!', 'success');
+                document.getElementById('transferForm').reset();
+                await loadTransfers();
+                await loadInventory();
+            } catch (error) {
+                console.error('Failed to create transfer:', error);
+            }
+        }
+
+        // Product search functionality
+        function handleProductSearch(e) {
+            const query = e.target.value.trim();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (query.length < 2) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(query.toLowerCase()) ||
+                product.barcode.includes(query) ||
+                (product.category && product.category.toLowerCase().includes(query.toLowerCase()))
+            );
+            
+            if (filteredProducts.length > 0) {
+                resultsContainer.innerHTML = filteredProducts.map(product => `
+                    <div class="search-result-item" onclick="addToCart(${product.id})">
+                        <strong>${product.name}</strong> - ${product.barcode}<br>
+                        <small>KES ${product.price.toFixed(2)} | ${product.category || 'No category'}</small>
+                    </div>
+                `).join('');
+                resultsContainer.style.display = 'block';
+            } else {
+                resultsContainer.innerHTML = '<div class="search-result-item">No products found</div>';
+                resultsContainer.style.display = 'block';
+            }
+        }
+
+        // Cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const existingItem = cart.find(item => item.product_id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    product_id: productId,
+                    quantity: 1,
+                    product: product
+                });
+            }
+            
+            updateCartDisplay();
+            document.getElementById('productSearch').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.product_id !== productId);
+            updateCartDisplay();
+        }
+
+        function updateCartQuantity(productId, quantity) {
+            const item = cart.find(item => item.product_id === productId);
+            if (item && quantity > 0) {
+                item.quantity = parseInt(quantity);
+                updateCartDisplay();
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartContainer = document.getElementById('cartItems');
+            const totalContainer = document.getElementById('cartTotal');
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p>🛒 Cart is empty. Search and add products above.</p>';
+                totalContainer.textContent = 'Total: KES 0.00';
+                return;
+            }
+            
+            let total = 0;
+            cartContainer.innerHTML = cart.map(item => {
+                const subtotal = item.quantity * item.product.price;
+                total += subtotal;
+                
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <strong>${item.product.name}</strong><br>
+                            <small>KES ${item.product.price.toFixed(2)} each</small><br>
+                            <small>Subtotal: KES ${subtotal.toFixed(2)}</small>
+                        </div>
+                        <div class="cart-item-actions">
+                            <input type="number" class="quantity-input" value="${item.quantity}" 
+                                   min="1" onchange="updateCartQuantity(${item.product_id}, this.value)">
+                            <button class="btn btn-danger" onclick="removeFromCart(${item.product_id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            totalContainer.textContent = `Total: KES ${total.toFixed(2)}`;
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartDisplay();
+        }
+
+        async function completeSale() {
+            if (cart.length === 0) {
+                showAlert('❌ Cart is empty. Add items before completing sale.', 'error');
+                return;
+            }
+            
+            const branchId = document.getElementById('saleBranch').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            if (!branchId) {
+                showAlert('❌ Please select a branch.', 'error');
+                return;
+            }
+            
+            const saleData = {
+                branch_id: parseInt(branchId),
+                payment_method: paymentMethod,
+                items: cart.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity
+                }))
+            };
+            
+            try {
+                const sale = await apiCall('/sales', 'POST', saleData);
+                showAlert(`✅ Sale completed successfully! Receipt: ${sale.receipt_number}`, 'success');
+                clearCart();
+                
+                // Ask if user wants to view receipt
+                if (confirm('Sale completed! Would you like to view the receipt?')) {
+                    viewReceipt(sale.id);
+                }
+            } catch (error) {
+                console.error('Failed to complete sale:', error);
+            }
+        }
+
+        // Receipt functionality
+        async function viewReceipt(saleId) {
+            try {
+                const receipt = await apiCall(`/sales/${saleId}/receipt`);
+                displayReceipt(receipt);
+            } catch (error) {
+                console.error('Failed to load receipt:', error);
+            }
+        }
+
+        function displayReceipt(receipt) {
+            const receiptWindow = window.open('', '_blank', 'width=400,height=600');
+            
+            receiptWindow.document.write(`
+                <html>
+                <head>
+                    <title>Receipt - ${receipt.sale.receipt_number}</title>
+                    <style>
+                        body { font-family: monospace; padding: 20px; max-width: 300px; margin: 0 auto; }
+                        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+                        .item { display: flex; justify-content: space-between; margin-bottom: 5px; }
+                        .total { border-top: 2px solid #000; padding-top: 10px; margin-top: 20px; font-weight: bold; }
+                        .footer { text-align: center; margin-top: 20px; font-size: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h2>${receipt.branch_info.name}</h2>
+                        <p>${receipt.branch_info.address}</p>
+                        <p>Receipt: ${receipt.sale.receipt_number}</p>
+                        <p>${new Date(receipt.printed_at).toLocaleString()}</p>
+                    </div>
+                    
+                    <div class="items">
+                        ${receipt.receipt_items.map(item => `
+                            <div class="item">
+                                <span>${item.product_name} x${item.quantity}</span>
+                                <span>KES ${item.subtotal.toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="total">
+                        <div class="item">
+                            <span>TOTAL:</span>
+                            <span>KES ${receipt.sale.total_amount.toFixed(2)}</span>
+                        </div>
+                        <div class="item">
+                            <span>Payment:</span>
+                            <span>${receipt.sale.payment_method.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>Thank you for your business!</p>
+                        <button onclick="window.print()">🖨️ Print Receipt</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            receiptWindow.document.close();
+        }
+
+        // Utility functions
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Create new alert
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            // Insert at top of active tab
+            const activeTab = document.querySelector('.tab-content.active');
+            activeTab.insertBefore(alert, activeTab.firstChild);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function showLoading(loadingId) {
+            const loading = document.getElementById(loadingId);
+            if (loading) loading.style.display = 'block';
+        }
+
+        function hideLoading(loadingId, tableId = null) {
+            const loading = document.getElementById(loadingId);
+            if (loading) loading.style.display = 'none';
+            
+            if (tableId) {
+                const table = document.getElementById(tableId);
+                if (table) table.style.display = 'table';
+            }
+        }
+
+        // Initialize cart display
+        updateCartDisplay();
+    </script>
+</body>
+</html>
